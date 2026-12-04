@@ -107,20 +107,7 @@ class TrapezoidIntegrator(BaseIntegrator):
     order = 2
     method_name = "Формула трапецій"
 
-    def __init__(self, func, a, b):
-        super().__init__(func, a, b)
 
-    def integrate(self, n):
-        h = (self.b - self.a) / n
-
-        total = (self.func(self.a) + self.func(self.b)) / 2
-
-        # Add all inner points x1 ... x(n-1)
-        for i in range(1, n):
-            x = self.a + i * h
-            total = total + self.func(x)
-
-        return h * total
 
 
 class SimpsonIntegrator(BaseIntegrator):
