@@ -60,7 +60,36 @@ def run_methods(func, a, b, eps):
         
 def main():
     """Точка входу програми."""
-    pass
+    print("Чисельне інтегрування (прямокутники, трапеції, Сімпсон)")
+    print("1 - варіант 5: e^cos(x) на [0; 1], eps = 0.00002")
+    print("2 - контрольний приклад: (cos(x) - 1) / x^2 на [0; 1], eps = 0.0001")
+    choice = input("Оберіть задачу (1 або 2) [за замовчуванням 1]: ").strip()
+
+    if choice == "2":
+        func = control_function
+        default_eps = 0.0001
+    else:
+        func = target_function
+        default_eps = 0.00002
+
+    # Input of the bounds and accuracy
+    a = ask_number("Введіть ліву межу a", 0.0)
+    b = ask_number("Введіть праву межу b", 1.0)
+    eps = ask_number("Введіть точність eps", default_eps)
+
+    try:
+        print()
+        print(f"===== Обчислення з eps = {eps:g} =====")
+        print()
+        run_methods(func, a, b, eps)
+
+        # Extra research from the lab: the same with eps * 0.1
+        new_eps = eps * 0.1
+        print(f"===== Обчислення з eps = {new_eps:g} (eps * 10^-1) =====")
+        print()
+        run_methods(func, a, b, new_eps)
+    except ValueError as error:
+        print(f"Помилка: {error}")
 
 
 if __name__ == "__main__":
