@@ -52,13 +52,14 @@ class BaseIntegrator:
         max_n = 10**7
 
         while True:
+            #error це похибка
             # Compute the integral on the grid with doubled n
             value_h2 = self.integrate(2 * n)
             history.append((2 * n, value_h2))
             # Runge error estimation
-            result = abs(value_h2 - value_h) / divider
+            error = abs(value_h2 - value_h) / divider
             
-            if result <= eps:
+            if error <= eps:
                 break # Stop when the result is small enough
             
             if 2 * n >= max_n:
@@ -70,7 +71,7 @@ class BaseIntegrator:
         refined = value_h2 + (value_h2 - value_h) / divider
 
         n_min = 2 * n
-        return refined, n_min, result, history
+        return refined, n_min, error, history
 
     def __str__(self):
         """Повертає рядкове представлення об'єкта інтегратора."""

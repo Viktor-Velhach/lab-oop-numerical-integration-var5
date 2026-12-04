@@ -23,14 +23,41 @@ def control_function(x):
 
 def ask_number(text, default):
     """Просить користувача ввести число; Enter залишає значення за замовчуванням."""
-    answer = input(f"{text} [за замовчуванням {default}]: ").strip()
-    # Empty input -> use default value
-    if answer == "":
+    answer = input(f"{text} [за замовчуванням {default}]: ").strip() 
+    if answer == "": # Empty input -- use default value
         return default
     # Allow both "0.5" and "0,5"
     answer = answer.replace(",", ".")
     return float(answer)
 
+def run_methods(func, a, b, eps):
+    """Рахує інтеграл усіма трьома методами та друкує результати."""
+    # Dictionary with bounds, we use it for from_dict
+    params = {"a": a, "b": b}
+
+    # One list with objects of different classes (polymorphism)
+    integrators = [
+        RectangleIntegrator.from_dict(func, params),
+        TrapezoidIntegrator.from_dict(func, params),
+        SimpsonIntegrator.from_dict(func, params),
+    ]
+
+    for integrator in integrators:
+        print(integrator)
+
+        refined, n_min, error, history = integrator.adaptive_integrate(eps)
+
+        # Print every step of doubling
+        for n, value in history:
+            print(f" n = {n} : I = {value:.7f}")
+
+        print(
+            f" Уточнений результат: {refined:.7f} "
+            f"(n_min = {n_min}, похибка ≈ {error:.2e})"
+        )
+        print()
+        
+        
 def main():
     """Точка входу програми."""
     pass
