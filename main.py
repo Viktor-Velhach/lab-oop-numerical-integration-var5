@@ -11,7 +11,7 @@ from integrators import (
 
 def target_function(x):
     """Підінтегральна функція згідно з індивідуальним варіантом."""
-    pass
+    return math.cos(x**2)
 
 
 def main():
