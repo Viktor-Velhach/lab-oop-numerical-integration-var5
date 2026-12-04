@@ -9,9 +9,7 @@ class BaseIntegrator:
 
     def __init__(self, func, a, b):
         """Ініціалізує підінтегральну функцію та межі інтегрування."""
-        # Check the bounds before saving them
         BaseIntegrator.validate_bounds(a, b)
-        # Instance attributes: different for every object
         self.func = func
         self.a = a
         self.b = b
@@ -35,42 +33,94 @@ class BaseIntegrator:
 
     def integrate(self, n):
         """Обчислює наближене значення інтеграла для n розбиттів."""
-        # Child classes must write their own version of this method
         raise NotImplementedError
 
     def adaptive_integrate(self, eps=1e-4, initial_n=2):
         """Знаходить інтеграл із заданою точністю eps за правилом Рунге."""
-        pass
+        # n must be even and positive
+        if initial_n < 2 or initial_n % 2 != 0:
+            raise ValueError("Початкове n має бути парним і не меншим за 2.")
+
+        # Divider from the Runge rule: 2^p - 1
+        divider = 2 ** self.order - 1
+        n = initial_n
+        value_h = self.integrate(n)
+        # List of (n, value) pairs
+        history = [(n, value_h)]
+
+        # limit for max value n
+        max_n = 10**7
+
+        while True:
+            # Compute the integral on the grid with doubled n
+            value_h2 = self.integrate(2 * n)
+            history.append((2 * n, value_h2))
+            # Runge error estimation
+            result = abs(value_h2 - value_h) / divider
+            
+            if result <= eps:
+                break # Stop when the result is small enough
+            
+            if 2 * n >= max_n:
+                break   # Stop if n becomes too big
+
+            n = 2 * n
+            value_h = value_h2
+            
+        refined = value_h2 + (value_h2 - value_h) / divider
+
+        n_min = 2 * n
+        return refined, n_min, result, history
 
     def __str__(self):
         """Повертає рядкове представлення об'єкта інтегратора."""
-        pass
+        return (
+            f"{self.method_name} на відрізку [{self.a}; {self.b}] "
+            f"(порядок точності O(h^{self.order}))"
+        )
 
 
 class RectangleIntegrator(BaseIntegrator):
     """Обчислення інтеграла складеною формулою середніх прямокутників."""
 
-    order = None
+    order = 2
     method_name = "Формула прямокутників"
 
     def __init__(self, func, a, b):
-        pass
+        super().__init__(func, a, b) # Call the constructor of the parent class
 
     def integrate(self, n):
-        pass
+        h = (self.b - self.a) / n # Step of the grid
+
+        total = 0.0
+        for i in range(n):
+            # Middle point of the i-th small segment
+            x_mid = self.a + i*h + h/2
+            total = total + self.func(x_mid)
+
+        return h * total
 
 
 class TrapezoidIntegrator(BaseIntegrator):
     """Обчислення інтеграла складеною формулою трапецій."""
 
-    order = None
+    order = 2
     method_name = "Формула трапецій"
 
     def __init__(self, func, a, b):
-        pass
+        super().__init__(func, a, b)
 
     def integrate(self, n):
-        pass
+        h = (self.b - self.a) / n
+
+        total = (self.func(self.a) + self.func(self.b)) / 2
+
+        # Add all inner points x1 ... x(n-1)
+        for i in range(1, n):
+            x = self.a + i * h
+            total = total + self.func(x)
+
+        return h * total
 
 
 class SimpsonIntegrator(BaseIntegrator):
