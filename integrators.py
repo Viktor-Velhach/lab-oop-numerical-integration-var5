@@ -124,11 +124,29 @@ class TrapezoidIntegrator(BaseIntegrator):
 class SimpsonIntegrator(BaseIntegrator):
     """Обчислення інтеграла складеною формулою Сімпсона."""
 
-    order = None
+    order = 4
     method_name = "Формула Сімпсона"
 
     def __init__(self, func, a, b):
-        pass
+        super().__init__(func, a, b)
 
     def integrate(self, n):
-        pass
+        # Simpson formula works only with an even number of segments
+        if n % 2 != 0:
+            raise ValueError("Для формули Сімпсона n має бути парним.")
+        
+        h = (self.b - self.a) / n
+
+        # End points have coefficient 1
+        total = self.func(self.a) + self.func(self.b)
+
+        for i in range(1, n):
+            x = self.a + i * h
+            if i % 2 == 1:
+                # Odd index -- coefficient 4
+                total = total + 4 * self.func(x)
+            else:
+                # if index even, that coefficient 2
+                total = total + 2 * self.func(x)
+                
+        return h / 3 * total
